@@ -1,0 +1,361 @@
+
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15 Questions</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #f8f8f6;
+  color: #222;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+
+header {
+  height: 13vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+header small {
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: #999;
+}
+
+h1 {
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  margin: 5px 0;
+}
+
+header p {
+  font-size: 11px;
+  color: #999;
+  margin: 0;
+}
+
+.container {
+  height: 87vh;
+  padding: 5px 16px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.stats {
+  height: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #777;
+  flex-shrink: 0;
+}
+
+.stats strong {
+  font-size: 17px;
+  color: #222;
+}
+
+.progress {
+  height: 3px;
+  background: #e8e8e5;
+  margin: 5px 0 12px;
+  flex-shrink: 0;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0;
+  background: #222;
+  transition: .3s;
+}
+
+.grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.card {
+  min-width: 0;
+  min-height: 0;
+  background: white;
+  border: 1px solid #e9e9e6;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.card:hover {
+  border-color: #aaa;
+  transform: translateY(-2px);
+}
+
+.number {
+  padding: 5px 8px;
+  font-size: 10px;
+  color: #aaa;
+  flex-shrink: 0;
+}
+
+.photo {
+  flex: 1;
+  min-height: 0;
+  background: #f0f0ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.answer {
+  min-height: 32px;
+  padding: 8px 3px;
+  border-top: 1px solid #eee;
+  text-align: center;
+  font-size: 12px;
+  color: #aaa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.card.open {
+  border-color: #222;
+}
+
+.card.open .answer {
+  color: #222;
+  font-weight: 600;
+}
+
+.controls {
+  height: 50px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+button {
+  background: #222;
+  color: white;
+  border: 1px solid #222;
+  padding: 11px 24px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: white;
+  color: #222;
+}
+
+button:hover {
+  opacity: .7;
+}
+
+@media(max-width: 600px) {
+  header {
+    height: 11vh;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+
+  header p {
+    font-size: 10px;
+  }
+
+  .container {
+    height: 89vh;
+    padding: 5px;
+  }
+
+  .grid {
+    gap: 4px;
+  }
+
+  .number {
+    font-size: 8px;
+    padding: 4px 2px;
+  }
+
+  .answer {
+    font-size: 9px;
+    min-height: 25px;
+    padding: 6px 1px;
+  }
+
+  .controls button {
+    padding: 9px 15px;
+    font-size: 11px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <small>IMAGE QUIZ</small>
+  <h1>15 QUESTIONS</h1>
+  <p>画像をタップして答えを確認しよう。</p>
+</header>
+
+<main class="container">
+
+  <div class="stats">
+    <span>ANSWERED <strong id="count">0</strong> / 15</span>
+    <span id="remaining">残り 15 問</span>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="controls">
+    <button onclick="resetQuiz()">リセット</button>
+  </div>
+
+</main>
+
+<script>
+
+// ===================================
+// ここで画像と答えを設定する
+// ===================================
+
+const questions = [
+  { image: "dora.jpg", answer: "どらえもん" },
+  { image: "eva.jpg", answer: "エヴァンゲリオン" },
+  { image: "ga.avif", answer: "機動戦士ガンダム" },
+  { image: "kona.jpg", answer: "未来少年コナン" },
+  { image: "naru.jpg", answer: "ナルト" },
+  { image: "oba.png", answer: "おばけのQ太郎" },
+  { image: "ran.jpg", answer: "らんま二分の一" },
+  { image: "se.jpg", answer: "セーラームーン" },
+  { image: "uru.jpg", answer: "うる星やつら" },
+  { image: "yo.webp", answer: "よう実" },
+  { image: "yu.jpg", answer: "幽遊白書" },
+  { image: "", answer: "" },
+  { image: "", answer: "" },
+  { image: "", answer: "" },
+  { image: "", answer: "" }
+];
+
+// ===================================
+// クイズの処理
+// ===================================
+
+const grid = document.getElementById("grid");
+
+let revealed = new Array(questions.length).fill(false);
+
+function render() {
+
+  grid.innerHTML = "";
+
+  questions.forEach((q, i) => {
+
+    const card = document.createElement("div");
+    card.className = "card" + (revealed[i] ? " open" : "");
+
+    const number = document.createElement("div");
+    number.className = "number";
+    number.textContent = "QUESTION " + String(i + 1).padStart(2, "0");
+
+    const photo = document.createElement("div");
+    photo.className = "photo";
+
+    const img = document.createElement("img");
+    img.src = q.image;
+    img.alt = "問題 " + (i + 1);
+
+    img.onerror = () => {
+      photo.textContent = "画像が見つかりません";
+    };
+
+    photo.appendChild(img);
+
+    const answer = document.createElement("div");
+    answer.className = "answer";
+    answer.textContent = revealed[i]
+      ? q.answer
+      : "タップして答えを見る";
+
+    card.append(number, photo, answer);
+
+    card.addEventListener("click", () => {
+      revealed[i] = !revealed[i];
+      render();
+    });
+
+    grid.appendChild(card);
+
+  });
+
+  updateStats();
+}
+
+function updateStats() {
+
+  const count = revealed.filter(Boolean).length;
+
+  document.getElementById("count").textContent = count;
+
+  document.getElementById("remaining").textContent =
+    "残り " + (questions.length - count) + " 問";
+
+  document.getElementById("progress").style.width =
+    (count / questions.length * 100) + "%";
+}
+
+function resetQuiz() {
+
+  if (!confirm("回答をすべてリセットしますか？")) return;
+
+  revealed = new Array(questions.length).fill(false);
+
+  render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
